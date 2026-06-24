@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق وصفة - البداية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* المتغيرات والألوان الطبية */
+        :root {
+            --primary-color: #00796b; /* أخضر طبي */
+            --secondary-color: #0288d1; /* أزرق طبي */
+            --bg-color: #f4f9f9;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --border-color: rgba(255, 255, 255, 0.3);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #26a69a;
+            --secondary-color: #29b6f6;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --glass-bg: rgba(30, 30, 30, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* تأثيرات الأزرار (Scale 1.02) */
+        .btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* الهيدر (Glassmorphism) */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 20px;
+        }
+
+        /* محتوى شاشة البداية (Splash) */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-top: 60px;
+            margin-bottom: 60px;
+            text-align: center;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        .splash-logo {
+            font-size: 80px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            animation: bounce 2s infinite alternate;
+        }
+
+        .splash-title {
+            font-size: 40px;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .splash-slogan {
+            font-size: 18px;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        /* الفوتر */
+        footer {
+            background: var(--card-bg);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cloud-art-btn {
+            background: linear-gradient(45deg, #333, #555);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: none;
+            font-size: 14px;
+        }
+
+        /* النافذة المنبثقة (50% من الشاشة) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 50vw; /* 50% من عرض الشاشة */
+            height: 50vh; /* 50% من طول الشاشة */
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            text-align: center;
+            overflow: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: red;
+        }
+
+        .cloud-art-logo {
+            width: 80px;
+            height: 80px;
+            background: #eee;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .contact-link {
+            text-decoration: none;
+            color: var(--secondary-color);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* الأزرار العائمة */
+        .floating-container {
+            position: fixed;
+            left: 20px;
+            bottom: 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1500;
+        }
+
+        .float-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        /* الحركات (Keyframes) */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-15px); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="global-header"></div>
+
+    <main>
+        <i class="fa-solid fa-notes-medical splash-logo"></i>
+        <h1 class="splash-title">وصفة</h1>
+        <p class="splash-slogan">دواؤك أقرب إليك</p>
+    </main>
+
+    <div id="global-footer"></div>
+    <div id="global-modals"></div>
+    <div id="global-floating"></div>
+
+    <script>
+        // 1. كود إنشاء المكونات الثابتة في كل الشاشات (الهيدر، الفوتر، الأزرار العائمة)
+        function injectGlobalComponents() {
+            // الهيدر
+            document.getElementById('global-header').innerHTML = `
+                <header>
+                    <div class="logo-text"><i class="fa-solid fa-pills"></i> وصفة</div>
+                    <button class="btn theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
+                        <i class="fa-solid fa-moon" id="theme-icon"></i>
+                    </button>
+                </header>
+            `;
+
+            // الفوتر
+            document.getElementById('global-footer').innerHTML = `
+                <footer>
+                    <div class="footer-content">
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
+                            <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
+                        </button>
+                    </div>
+                </footer>
+            `;
+
+            // النافذة المنبثقة لـ CLOUD ART
+            document.getElementById('global-modals').innerHTML = `
+                <div class="modal-overlay" id="cloudArtModal">
+                    <div class="modal-content">
+                        <button class="btn close-modal" onclick="closeModal('cloudArtModal')"><i class="fa-solid fa-times"></i></button>
+                        <div class="cloud-art-logo">شعار CLOUD ART</div>
+                        <h3>CLOUD ART</h3>
+                        <p>للبرمجيات والتصميم</p>
+                        <a href="https://wa.me/249114657143" class="btn contact-link" target="_blank">
+                            <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 24px;"></i> 0114657143
+                        </a>
+                        <a href="tel:0964278052" class="btn contact-link">
+                            <i class="fa-solid fa-phone" style="color: var(--secondary-color); font-size: 24px;"></i> 0964278052
+                        </a>
+                        <div style="display:flex; gap:15px; margin-top:10px;">
+                            <i class="fa-brands fa-facebook btn" style="font-size: 24px; color: #1877F2;"></i>
+                            <i class="fa-brands fa-instagram btn" style="font-size: 24px; color: #E4405F;"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // الأزرار العائمة
+            document.getElementById('global-floating').innerHTML = `
+                <div class="floating-container">
+                    <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button class="btn float-btn" onclick="toggleScreensMenu()" title="الشاشات الأخرى"><i class="fa-solid fa-layer-group"></i></button>
+                    <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>
+            `;
+        }
+
+        // 2. وظائف التحكم بالمظهر (الداكن/الفاتح)
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.className = 'fa-solid fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function loadTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            }
+        }
+
+        // 3. وظائف النوافذ المنبثقة
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // 4. وظائف الأزرار العائمة
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToBottom() {
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function toggleScreensMenu() {
+            alert('ستفتح هنا قائمة منسدلة للتنقل بين الشاشات مستقبلاً!');
+        }
+
+        // 5. تهيئة التطبيق عند التحميل
+        window.onload = () => {
+            injectGlobalComponents();
+            loadTheme();
+            
+            // محاكاة الانتقال التلقائي من شاشة البداية بعد 3 ثوانٍ
+            // يمكنك تفعيل السطر أدناه لاحقاً للانتقال للشاشة التالية
+            // setTimeout(() => { window.location.href = 'home.html'; }, 3500);
+        };
+    </script>
+</body>
+</html>

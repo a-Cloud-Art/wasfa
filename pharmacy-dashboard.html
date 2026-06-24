@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق وصفة - لوحة تحكم الصيدلية</title>
+    
+    <!-- مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* المتغيرات والألوان الطبية */
+        :root {
+            --primary-color: #00796b; 
+            --secondary-color: #0288d1; 
+            --bg-color: #f4f9f9;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(255, 255, 255, 0.5);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            --danger: #d32f2f;
+            --success: #388e3c;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #26a69a;
+            --secondary-color: #29b6f6;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --glass-bg: rgba(30, 30, 30, 0.85);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            --danger: #f44336;
+            --success: #4caf50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* تأثيرات الأزرار (Scale 1.02) */
+        .btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* الهيدر (Glassmorphism) */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 2000;
+        }
+
+        .logo-text { font-size: 24px; font-weight: bold; color: var(--primary-color); }
+        .theme-toggle { background: none; border: none; color: var(--text-color); font-size: 20px; }
+
+        /* منطقة المحتوى (لوحة التحكم) */
+        main {
+            flex: 1;
+            padding: 90px 20px 80px 20px; 
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            animation: fadeIn 0.8s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* إحصائيات سريعة */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .stat-card i { font-size: 30px; color: var(--secondary-color); }
+        .stat-card h3 { font-size: 24px; color: var(--primary-color); }
+        .stat-card p { font-size: 14px; color: var(--text-color); opacity: 0.8; }
+
+        /* قسم الطلبات والاستعلامات الواردة */
+        .requests-section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+        .section-header h2 { font-size: 18px; color: var(--primary-color); display:flex; align-items:center; gap:8px; }
+        .badge { background: var(--danger); color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; animation: pulse 1.5s infinite; }
+
+        /* تصميم كرت الاستعلام */
+        .request-card {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: 0.3s;
+        }
+        
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .patient-info h4 { font-size: 16px; color: var(--text-color); margin-bottom: 5px; }
+        .patient-info p { font-size: 12px; color: var(--secondary-color); }
+        .time-ago { font-size: 11px; color: #888; }
+
+        .request-body {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .prescription-thumb {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        .request-msg {
+            font-size: 14px;
+            color: var(--text-color);
+            flex: 1;
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-reply { background: var(--primary-color); color: white; padding: 10px; border-radius: 8px; flex: 1; font-weight: bold; font-size: 14px; }
+        .btn-reject { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 10px; border-radius: 8px; font-weight: bold; font-size: 14px; width: 100px;}
+        .btn-reject:hover { background: rgba(244, 67, 54, 0.1); }
+
+        /* الفوتر والنوافذ المنبثقة والأزرار العائمة */
+        footer { background: var(--card-bg); padding: 10px; text-align: center; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); position: fixed; bottom: 0; width: 100%; z-index: 2000; }
+        .footer-content { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .cloud-art-btn { background: linear-gradient(45deg, #333, #555); color: white; padding: 6px 12px; border-radius: 20px; border: none; font-size: 12px; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 3000; }
+        .modal-content { background: var(--card-bg); width: 50vw; height: 50vh; border-radius: 15px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 15px; position: relative; text-align: center; overflow: auto; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; color: red; }
+        .cloud-art-logo { width: 80px; height: 80px; background: #eee; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #333; }
+        .contact-link { text-decoration: none; color: var(--secondary-color); font-weight: bold; display: flex; align-items: center; gap: 10px; }
+
+        .floating-container { position: fixed; left: 20px; bottom: 80px; display: flex; flex-direction: column; gap: 10px; z-index: 2500; }
+        .float-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--secondary-color); color: white; border: none; display: flex; justify-content: center; align-items: center; font-size: 18px; box-shadow: var(--shadow); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <div id="global-header"></div>
+
+    <main>
+        <!-- إحصائيات لوحة التحكم -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fa-solid fa-bell"></i>
+                <h3 id="requests-count">3</h3>
+                <p>طلبات جديدة</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-comments"></i>
+                <h3>12</h3>
+                <p>محادثات نشطة</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-eye"></i>
+                <h3>45</h3>
+                <p>زيارات لبروفايلك اليوم</p>
+            </div>
+        </div>
+
+        <!-- قسم الاستعلامات الواردة -->
+        <div class="requests-section">
+            <div class="section-header">
+                <h2><i class="fa-solid fa-inbox"></i> الاستعلامات والروشتات الواردة</h2>
+                <span class="badge" id="badge-count">3 جديدة</span>
+            </div>
+
+            <!-- الاستعلام الأول -->
+            <div class="request-card" id="req-1">
+                <div class="request-header">
+                    <div class="patient-info">
+                        <h4><i class="fa-solid fa-user-injured"></i> مريض (نداء عام)</h4>
+                        <p><i class="fa-solid fa-location-dot"></i> يبعد عنك: 350 متر</p>
+                    </div>
+                    <span class="time-ago">منذ دقيقتين</span>
+                </div>
+                <div class="request-body">
+                    <!-- افتراض صورة روشتة (ممكن تكون أيقونة للتوضيح) -->
+                    <div style="background:#ddd; width:80px; height:80px; border-radius:10px; display:flex; justify-content:center; align-items:center; color:#555;">
+                        <i class="fa-solid fa-image" style="font-size:30px;"></i>
+                    </div>
+                    <div class="request-msg">
+                        "السلام عليكم، هل هذا الدواء متوفر؟ وما هي طريقة إعطائه والزمن؟"
+                    </div>
+                </div>
+                <div class="request-actions">
+                    <button class="btn btn-reply" onclick="replyToPatient('req-1')"><i class="fa-solid fa-reply"></i> قراءة الروشتة والرد</button>
+                    <button class="btn btn-reject" onclick="rejectRequest('req-1')"><i class="fa-solid fa-times"></i> غير متوفر</button>
+                </div>
+            </div>
+
+            <!-- الاستعلام الثاني -->
+            <div class="request-card" id="req-2">
+                <div class="request-header">
+                    <div class="patient-info">
+                        <h4><i class="fa-solid fa-user"></i> أحمد محمد (مباشر)</h4>
+                        <p><i class="fa-solid fa-location-dot"></i> يبعد عنك: 1.2 كم</p>
+                    </div>
+                    <span class="time-ago">منذ 15 دقيقة</span>
+                </div>
+                <div class="request-body">
+                    <div style="background:#ddd; width:80px; height:80px; border-radius:10px; display:flex; justify-content:center; align-items:center; color:#555;">
+                        <i class="fa-solid fa-file-invoice" style="font-size:30px;"></i>
+                    </div>
+                    <div class="request-msg">
+                        "عندي الفاتورة دي من المستشفى، هل الحاجات دي كلها متوفرة عندكم وبكم؟"
+                    </div>
+                </div>
+                <div class="request-actions">
+                    <button class="btn btn-reply" onclick="replyToPatient('req-2')"><i class="fa-solid fa-reply"></i> قراءة الروشتة والرد</button>
+                    <button class="btn btn-reject" onclick="rejectRequest('req-2')"><i class="fa-solid fa-times"></i> غير متوفر</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- الفوتر والنوافذ المنبثقة -->
+    <div id="global-footer"></div>
+    <div id="global-modals"></div>
+    <div id="global-floating"></div>
+
+    <script>
+        // --- أكواد المكونات العامة الموحدة ---
+        function injectGlobalComponents() {
+            document.getElementById('global-header').innerHTML = `
+                <header>
+                    <div class="logo-text"><i class="fa-solid fa-pills"></i> وصفة <small style="font-size:12px; color:var(--text-color);">| لوحة الصيدلية</small></div>
+                    <button class="btn theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
+                        <i class="fa-solid fa-moon" id="theme-icon"></i>
+                    </button>
+                </header>
+            `;
+
+            document.getElementById('global-footer').innerHTML = `
+                <footer>
+                    <div class="footer-content">
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
+                            <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
+                        </button>
+                    </div>
+                </footer>
+            `;
+
+            document.getElementById('global-modals').innerHTML = `
+                <div class="modal-overlay" id="cloudArtModal">
+                    <div class="modal-content">
+                        <button class="btn close-modal" onclick="closeModal('cloudArtModal')"><i class="fa-solid fa-times"></i></button>
+                        <div class="cloud-art-logo">شعار CLOUD ART</div>
+                        <h3>CLOUD ART</h3>
+                        <p>للبرمجيات والتصميم</p>
+                        <a href="https://wa.me/249114657143" class="btn contact-link" target="_blank">
+                            <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 24px;"></i> 0114657143
+                        </a>
+                        <a href="tel:0964278052" class="btn contact-link">
+                            <i class="fa-solid fa-phone" style="color: var(--secondary-color); font-size: 24px;"></i> 0964278052
+                        </a>
+                        <div style="display:flex; gap:15px; margin-top:10px;">
+                            <i class="fa-brands fa-facebook btn" style="font-size: 24px; color: #1877F2;"></i>
+                            <i class="fa-brands fa-instagram btn" style="font-size: 24px; color: #E4405F;"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('global-floating').innerHTML = `
+                <div class="floating-container">
+                    <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button class="btn float-btn" onclick="goToInventory()" title="المخزون والأدوية"><i class="fa-solid fa-boxes-stacked"></i></button>
+                    <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>
+            `;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.className = 'fa-solid fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function loadTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function scrollToBottom() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+        
+        // --- وظائف لوحة التحكم ---
+
+        let requestCount = 2; // عدد الطلبات الوهمي في الشاشة
+
+        function updateCounters() {
+            if(requestCount > 0) {
+                document.getElementById('requests-count').innerText = requestCount;
+                document.getElementById('badge-count').innerText = `${requestCount} جديدة`;
+            } else {
+                document.getElementById('requests-count').innerText = "0";
+                document.getElementById('badge-count').style.display = "none";
+                document.querySelector('.requests-section').innerHTML += `<p style="text-align:center; padding:20px; color:#888;">لا توجد استعلامات جديدة حالياً.</p>`;
+            }
+        }
+
+        function replyToPatient(reqId) {
+            alert("سيتم فتح شاشة المحادثة المباشرة مع المريض للرد على هذا الاستعلام.");
+            // هنا ينتقل الصيدلي لشاشة المحادثة (التي برمجناها سابقاً)
+            // window.location.href = 'chat.html';
+        }
+
+        function rejectRequest(reqId) {
+            const card = document.getElementById(reqId);
+            card.style.opacity = '0';
+            setTimeout(() => {
+                card.style.display = 'none';
+                requestCount--;
+                updateCounters();
+            }, 300); // تأثير إخفاء سلس
+        }
+
+        function goToInventory() {
+            alert("سيتم نقلك لشاشة إدارة المخزون وتحديث حالة الأدوية...");
+        }
+
+        // تهيئة التطبيق
+        window.onload = () => {
+            injectGlobalComponents();
+            loadTheme();
+        };
+    </script>
+</body>
+</html>

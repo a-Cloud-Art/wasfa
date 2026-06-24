@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق وصفة - استشارة طبية (الصيدلي)</title>
+    
+    <!-- مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* المتغيرات والألوان الطبية */
+        :root {
+            --primary-color: #00796b; 
+            --secondary-color: #0288d1; 
+            --bg-color: #f4f9f9;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(255, 255, 255, 0.5);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            --chat-mine: #e8f5e9; /* لون رسائل الصيدلي */
+            --chat-theirs: #e3f2fd; /* لون رسائل المريض */
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #26a69a;
+            --secondary-color: #29b6f6;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --glass-bg: rgba(30, 30, 30, 0.85);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            --chat-mine: #1b5e20;
+            --chat-theirs: #0d47a1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* تأثيرات الأزرار (Scale 1.02) */
+        .btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* الهيدر (Glassmorphism) */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 2000;
+        }
+
+        .logo-text { font-size: 24px; font-weight: bold; color: var(--primary-color); }
+        .theme-toggle { background: none; border: none; color: var(--text-color); font-size: 20px; }
+
+        /* منطقة المحتوى */
+        main {
+            flex: 1;
+            padding: 75px 15px 150px 15px; 
+            display: flex;
+            justify-content: center;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .chat-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            position: relative;
+            height: calc(100vh - 220px);
+        }
+
+        /* رأس المحادثة */
+        .chat-header {
+            background: var(--glass-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .chat-avatar {
+            width: 45px;
+            height: 45px;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+        }
+
+        .chat-info h3 { font-size: 16px; color: var(--text-color); margin-bottom: 2px; }
+        .chat-info p { font-size: 12px; color: #888; }
+
+        /* منطقة الرسائل */
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scrollbar-width: thin;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 12px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .message-time {
+            font-size: 10px;
+            opacity: 0.7;
+            display: block;
+            margin-top: 5px;
+            text-align: left;
+        }
+
+        .theirs { /* المريض */
+            align-self: flex-start;
+            background: var(--chat-theirs);
+            border-top-right-radius: 0;
+            color: var(--text-color);
+        }
+
+        .mine { /* الصيدلي */
+            align-self: flex-end;
+            background: var(--chat-mine);
+            border-top-left-radius: 0;
+            color: var(--text-color);
+        }
+
+        .prescription-img {
+            width: 100%;
+            max-width: 200px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* أدوات الصيدلي (الردود السريعة الطبية) */
+        .medical-tools {
+            background: var(--bg-color);
+            padding: 10px 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            white-space: nowrap;
+        }
+        .medical-tools::-webkit-scrollbar { display: none; }
+
+        .tool-chip {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .tool-chip:hover { border-color: var(--primary-color); color: var(--primary-color); }
+
+        /* منطقة الإدخال */
+        .chat-input-area {
+            padding: 15px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 12px 15px;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+        .chat-input:focus { border-color: var(--primary-color); }
+
+        .btn-action {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            color: white;
+            flex-shrink: 0;
+        }
+        .btn-send { background: var(--primary-color); }
+        .btn-invoice { background: var(--secondary-color); } /* زر لتوليد كرت الدواء */
+
+        /* الفوتر والنوافذ المنبثقة والأزرار العائمة */
+        footer { background: var(--card-bg); padding: 10px; text-align: center; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); position: fixed; bottom: 0; width: 100%; z-index: 2000; }
+        .footer-content { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .cloud-art-btn { background: linear-gradient(45deg, #333, #555); color: white; padding: 6px 12px; border-radius: 20px; border: none; font-size: 12px; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 3000; }
+        .modal-content { background: var(--card-bg); width: 50vw; height: 50vh; border-radius: 15px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 15px; position: relative; text-align: center; overflow: auto; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; color: red; }
+        .cloud-art-logo { width: 80px; height: 80px; background: #eee; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #333; }
+        .contact-link { text-decoration: none; color: var(--secondary-color); font-weight: bold; display: flex; align-items: center; gap: 10px; }
+
+        .floating-container { position: fixed; left: 20px; bottom: 80px; display: flex; flex-direction: column; gap: 10px; z-index: 2500; }
+        .float-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--primary-color); color: white; border: none; display: flex; justify-content: center; align-items: center; font-size: 18px; box-shadow: var(--shadow); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <div id="global-header"></div>
+
+    <!-- المحتوى الرئيسي (واجهة الاستشارة للصيدلي) -->
+    <main>
+        <div class="chat-container">
+            
+            <!-- رأس المحادثة -->
+            <div class="chat-header">
+                <div class="chat-avatar"><i class="fa-solid fa-user-injured"></i></div>
+                <div class="chat-info">
+                    <h3>مريض رقم (1024)</h3>
+                    <p><i class="fa-solid fa-file-prescription"></i> استعلام عن روشتة</p>
+                </div>
+            </div>
+
+            <!-- الرسائل -->
+            <div class="chat-messages" id="chat-box">
+                <!-- رسالة المريض الواردة -->
+                <div class="message-bubble theirs">
+                    <img src="https://via.placeholder.com/200/00796b/ffffff?text=Prescription" alt="روشتة" class="prescription-img">
+                    <p>السلام عليكم، هل هذا الدواء متوفر؟ وما هي طريقة إعطائه والزمن؟</p>
+                    <span class="message-time">10:30 صباحاً</span>
+                </div>
+            </div>
+
+            <!-- أدوات الصيدلي (الردود العلمية الجاهزة) -->
+            <div class="medical-tools">
+                <button class="btn tool-chip" onclick="insertText('💊 فموي (عن طريق الفم)')">فموي</button>
+                <button class="btn tool-chip" onclick="insertText('💉 حقن عضل (IM)')">عضل</button>
+                <button class="btn tool-chip" onclick="insertText('💉 حقن وريد (IV)')">وريد</button>
+                <button class="btn tool-chip" onclick="insertText('⏱️ كل 12 ساعة')">كل 12 ساعة</button>
+                <button class="btn tool-chip" onclick="insertText('⏱️ كل 8 ساعات')">كل 8 ساعات</button>
+                <button class="btn tool-chip" onclick="insertText('🍽️ بعد الأكل')">بعد الأكل</button>
+                <button class="btn tool-chip" onclick="insertText('⚠️ الانتباه للحساسية')">ملاحظة حساسية</button>
+            </div>
+
+            <!-- منطقة الإدخال -->
+            <div class="chat-input-area">
+                <button class="btn btn-action btn-invoice" onclick="sendStructuredPrescription()" title="إرسال كرت الدواء المنسق">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </button>
+                <input type="text" class="chat-input" id="message-input" placeholder="اكتب ردك أو التوجيه الطبي هنا...">
+                <button class="btn btn-action btn-send" onclick="sendMessage()" title="إرسال">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- الفوتر والنوافذ المنبثقة -->
+    <div id="global-footer"></div>
+    <div id="global-modals"></div>
+    <div id="global-floating"></div>
+
+    <script>
+        // --- أكواد المكونات العامة الموحدة ---
+        function injectGlobalComponents() {
+            document.getElementById('global-header').innerHTML = `
+                <header>
+                    <div class="logo-text"><i class="fa-solid fa-pills"></i> وصفة <small style="font-size:12px; color:var(--text-color);">| الاستشارات</small></div>
+                    <button class="btn theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
+                        <i class="fa-solid fa-moon" id="theme-icon"></i>
+                    </button>
+                </header>
+            `;
+
+            document.getElementById('global-footer').innerHTML = `
+                <footer>
+                    <div class="footer-content">
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
+                            <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
+                        </button>
+                    </div>
+                </footer>
+            `;
+
+            document.getElementById('global-modals').innerHTML = `
+                <div class="modal-overlay" id="cloudArtModal">
+                    <div class="modal-content">
+                        <button class="btn close-modal" onclick="closeModal('cloudArtModal')"><i class="fa-solid fa-times"></i></button>
+                        <div class="cloud-art-logo">شعار CLOUD ART</div>
+                        <h3>CLOUD ART</h3>
+                        <p>للبرمجيات والتصميم</p>
+                        <a href="https://wa.me/249114657143" class="btn contact-link" target="_blank">
+                            <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 24px;"></i> 0114657143
+                        </a>
+                        <a href="tel:0964278052" class="btn contact-link">
+                            <i class="fa-solid fa-phone" style="color: var(--secondary-color); font-size: 24px;"></i> 0964278052
+                        </a>
+                        <div style="display:flex; gap:15px; margin-top:10px;">
+                            <i class="fa-brands fa-facebook btn" style="font-size: 24px; color: #1877F2;"></i>
+                            <i class="fa-brands fa-instagram btn" style="font-size: 24px; color: #E4405F;"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('global-floating').innerHTML = `
+                <div class="floating-container">
+                    <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button class="btn float-btn" onclick="goToDashboard()" title="لوحة التحكم"><i class="fa-solid fa-chart-line"></i></button>
+                    <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>
+            `;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.className = 'fa-solid fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function loadTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function scrollToBottom() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+        function goToDashboard() { alert('العودة إلى لوحة تحكم الصيدلية...'); }
+
+        // --- وظائف استشارة الصيدلي ---
+
+        // 1. إدراج المصطلحات الطبية السريعة
+        function insertText(text) {
+            const input = document.getElementById('message-input');
+            input.value += (input.value.length > 0 ? " - " : "") + text;
+            input.focus();
+        }
+
+        // 2. إرسال رسالة نصية عادية
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const messageText = input.value.trim();
+            if (messageText === '') return;
+
+            const chatBox = document.getElementById('chat-box');
+            
+            const newBubble = document.createElement('div');
+            newBubble.className = 'message-bubble mine';
+            newBubble.innerHTML = `
+                <p>${messageText}</p>
+                <span class="message-time">الآن</span>
+            `;
+            
+            chatBox.appendChild(newBubble);
+            input.value = ''; 
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        document.getElementById('message-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // 3. إرسال نموذج الوصفة المنسق (كما يراه المريض)
+        function sendStructuredPrescription() {
+            const chatBox = document.getElementById('chat-box');
+            
+            const newBubble = document.createElement('div');
+            newBubble.className = 'message-bubble mine';
+            newBubble.innerHTML = `
+                <p>وعليكم السلام ورحمة الله. نعم الدواء متوفر لدينا وهذه هي التفاصيل:</p>
+                <div style="background: rgba(255,255,255,0.2); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; margin-top: 10px;">
+                    <ul style="list-style: none; padding: 0; margin-bottom: 5px;">
+                        <li style="margin-bottom:5px; font-weight:bold;"><i class="fa-solid fa-pills" style="color:var(--primary-color);"></i> الدواء: <span style="font-weight:normal;">أوجمنتين (Augmentin 1g)</span></li>
+                        <li style="margin-bottom:5px; font-weight:bold;"><i class="fa-solid fa-money-bill" style="color:var(--primary-color);"></i> السعر: <span style="font-weight:normal;">4,500 جنيه</span></li>
+                        <li style="margin-bottom:5px; font-weight:bold;"><i class="fa-solid fa-syringe" style="color:var(--primary-color);"></i> طريقة الإعطاء: <span style="font-weight:normal;">حبوب (فموي)</span></li>
+                        <li style="margin-bottom:5px; font-weight:bold;"><i class="fa-solid fa-clock" style="color:var(--primary-color);"></i> الزمن: <span style="font-weight:normal;">حبة كل 12 ساعة (بعد الأكل)</span></li>
+                    </ul>
+                </div>
+                <span class="message-time">الآن</span>
+            `;
+            
+            chatBox.appendChild(newBubble);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        window.onload = () => {
+            injectGlobalComponents();
+            loadTheme();
+            const chatBox = document.getElementById('chat-box');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        };
+    </script>
+</body>
+</html>

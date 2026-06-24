@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق وصفة - الدخول والموقع</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* المتغيرات والألوان الطبية */
+        :root {
+            --primary-color: #00796b; /* أخضر طبي */
+            --secondary-color: #0288d1; /* أزرق طبي */
+            --bg-color: #f4f9f9;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --border-color: rgba(255, 255, 255, 0.3);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #26a69a;
+            --secondary-color: #29b6f6;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --glass-bg: rgba(30, 30, 30, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* تأثيرات الأزرار (Scale 1.02) */
+        .btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* الهيدر (Glassmorphism) */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 20px;
+        }
+
+        /* محتوى شاشة تسجيل الدخول */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 20px; /* لترك مساحة للهيدر والفوتر */
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 400px;
+            padding: 30px 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .login-title {
+            font-size: 22px;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+        }
+
+        .login-subtitle {
+            font-size: 14px;
+            color: var(--text-color);
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        /* أزرار تسجيل الدخول */
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .btn-google { background: #db4437; }
+        .btn-apple { background: #000000; }
+        .btn-phone { background: var(--primary-color); }
+        .btn-guest { background: var(--secondary-color); }
+
+        /* قسم إدخال رقم الهاتف المخفي (OTP) */
+        .phone-auth-container {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 16px;
+            text-align: center;
+        }
+
+        /* قسم حالة الموقع (GPS) */
+        .location-card {
+            background: var(--bg-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 14px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* الفوتر والنوافذ المنبثقة والأزرار العائمة */
+        footer {
+            background: var(--card-bg);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        .footer-content { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        .cloud-art-btn { background: linear-gradient(45deg, #333, #555); color: white; padding: 8px 15px; border-radius: 20px; border: none; font-size: 14px; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: var(--card-bg); width: 50vw; height: 50vh; border-radius: 15px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 15px; position: relative; text-align: center; overflow: auto; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; color: red; }
+        .cloud-art-logo { width: 80px; height: 80px; background: #eee; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #333; }
+        .contact-link { text-decoration: none; color: var(--secondary-color); font-weight: bold; display: flex; align-items: center; gap: 10px; }
+
+        .floating-container { position: fixed; left: 20px; bottom: 80px; display: flex; flex-direction: column; gap: 10px; z-index: 1500; }
+        .float-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--secondary-color); color: white; border: none; display: flex; justify-content: center; align-items: center; font-size: 18px; box-shadow: var(--shadow); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="global-header"></div>
+
+    <main>
+        <div class="login-card">
+            <h2 class="login-title">الوصول السريع</h2>
+            <p class="login-subtitle">سجل دخولك بضغطة زر لنحدد أقرب صيدلية لك</p>
+
+            <div class="location-card" id="location-status">
+                <i class="fa-solid fa-location-crosshairs fa-spin" style="font-size: 24px; color: var(--primary-color);"></i>
+                <span>جاري البحث عن موقعك...</span>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 10px 0;">
+
+            <button class="btn auth-btn btn-google" onclick="simulateLogin('Google')">
+                <i class="fa-brands fa-google"></i> الدخول باستخدام جوجل
+            </button>
+            <button class="btn auth-btn btn-apple" onclick="simulateLogin('Apple')">
+                <i class="fa-brands fa-apple"></i> الدخول باستخدام آبل
+            </button>
+            <button class="btn auth-btn btn-phone" onclick="showPhoneAuth()">
+                <i class="fa-solid fa-phone"></i> الدخول برقم الهاتف
+            </button>
+            
+            <div class="phone-auth-container" id="phone-auth-box">
+                <input type="tel" class="input-field" placeholder="أدخل رقم هاتفك (مثال: 0912345678)" id="phone-input">
+                <button class="btn auth-btn btn-secondary" style="background: var(--primary-color);" onclick="sendOTP()">
+                    إرسال كود التحقق (OTP)
+                </button>
+            </div>
+
+            <button class="btn auth-btn btn-guest" onclick="simulateLogin('Guest')">
+                <i class="fa-solid fa-user-secret"></i> الدخول كزائر (بدون تسجيل)
+            </button>
+        </div>
+    </main>
+
+    <div id="global-footer"></div>
+    <div id="global-modals"></div>
+    <div id="global-floating"></div>
+
+    <script>
+        // --- نفس أكواد الهيدر والفوتر من الشاشة السابقة ---
+        function injectGlobalComponents() {
+            document.getElementById('global-header').innerHTML = `
+                <header>
+                    <div class="logo-text"><i class="fa-solid fa-pills"></i> وصفة</div>
+                    <button class="btn theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
+                        <i class="fa-solid fa-moon" id="theme-icon"></i>
+                    </button>
+                </header>
+            `;
+
+            document.getElementById('global-footer').innerHTML = `
+                <footer>
+                    <div class="footer-content">
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
+                            <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
+                        </button>
+                    </div>
+                </footer>
+            `;
+
+            document.getElementById('global-modals').innerHTML = `
+                <div class="modal-overlay" id="cloudArtModal">
+                    <div class="modal-content">
+                        <button class="btn close-modal" onclick="closeModal('cloudArtModal')"><i class="fa-solid fa-times"></i></button>
+                        <div class="cloud-art-logo">شعار CLOUD ART</div>
+                        <h3>CLOUD ART</h3>
+                        <p>للبرمجيات والتصميم</p>
+                        <a href="https://wa.me/249114657143" class="btn contact-link" target="_blank">
+                            <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 24px;"></i> 0114657143
+                        </a>
+                        <a href="tel:0964278052" class="btn contact-link">
+                            <i class="fa-solid fa-phone" style="color: var(--secondary-color); font-size: 24px;"></i> 0964278052
+                        </a>
+                        <div style="display:flex; gap:15px; margin-top:10px;">
+                            <i class="fa-brands fa-facebook btn" style="font-size: 24px; color: #1877F2;"></i>
+                            <i class="fa-brands fa-instagram btn" style="font-size: 24px; color: #E4405F;"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('global-floating').innerHTML = `
+                <div class="floating-container">
+                    <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button class="btn float-btn" onclick="toggleScreensMenu()" title="الشاشات الأخرى"><i class="fa-solid fa-layer-group"></i></button>
+                    <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>
+            `;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.className = 'fa-solid fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function loadTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function scrollToBottom() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+        function toggleScreensMenu() { alert('سيتم التوجيه لشاشة الخريطة الرئيسية...'); }
+
+        // --- وظائف الشاشة الحالية (GPS والدخول) ---
+
+        // 1. تحديد الموقع التلقائي عند فتح الشاشة
+        function getPatientLocation() {
+            const locationBox = document.getElementById('location-status');
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        // تم التحديد بنجاح
+                        locationBox.innerHTML = `
+                            <i class="fa-solid fa-circle-check" style="font-size: 24px; color: #25D366;"></i>
+                            <span style="color: #25D366; font-weight: bold;">تم تحديد موقعك بنجاح!</span>
+                            <small>سيتم جلب الصيدليات القريبة منك</small>
+                        `;
+                        locationBox.style.borderColor = "#25D366";
+                        locationBox.style.background = "rgba(37, 211, 102, 0.1)";
+                    },
+                    (error) => {
+                        // في حال رفض المستخدم أو فشل التحديد
+                        locationBox.innerHTML = `
+                            <i class="fa-solid fa-triangle-exclamation" style="font-size: 24px; color: #ff5252;"></i>
+                            <span style="color: #ff5252; font-weight: bold;">يرجى السماح بالوصول للموقع (GPS)</span>
+                            <button class="btn auth-btn" style="background:#ff5252; padding:5px 10px; font-size:12px;" onclick="getPatientLocation()">حاول مرة أخرى</button>
+                        `;
+                        locationBox.style.borderColor = "#ff5252";
+                        locationBox.style.background = "rgba(255, 82, 82, 0.1)";
+                    }
+                );
+            } else {
+                locationBox.innerHTML = "<span>المتصفح أو الجهاز لا يدعم تحديد الموقع.</span>";
+            }
+        }
+
+        // 2. إظهار نموذج رقم الهاتف (OTP)
+        function showPhoneAuth() {
+            const phoneBox = document.getElementById('phone-auth-box');
+            if (phoneBox.style.display === 'flex') {
+                phoneBox.style.display = 'none';
+            } else {
+                phoneBox.style.display = 'flex';
+                document.getElementById('phone-input').focus();
+            }
+        }
+
+        // 3. محاكاة إرسال كود OTP
+        function sendOTP() {
+            const phone = document.getElementById('phone-input').value;
+            if (phone.length < 9) {
+                alert('يرجى إدخال رقم هاتف صحيح');
+                return;
+            }
+            alert(`تم إرسال كود التحقق (OTP) إلى الرقم: ${phone} عبر نظام المصادقة.`);
+            // هنا يتم لاحقاً دمج دوال المصادقة
+        }
+
+        // 4. محاكاة الدخول
+        function simulateLogin(method) {
+            alert(`تم تسجيل الدخول بنجاح عبر: ${method}`);
+            // توجيه المستخدم للشاشة الرئيسية بعد الدخول
+            // window.location.href = 'home.html';
+        }
+
+        // تهيئة التطبيق عند التحميل
+        window.onload = () => {
+            injectGlobalComponents();
+            loadTheme();
+            
+            // تشغيل طلب تحديد الموقع الجغرافي فوراً عند تحميل الشاشة
+            setTimeout(getPatientLocation, 1000); 
+        };
+    </script>
+</body>
+</html>

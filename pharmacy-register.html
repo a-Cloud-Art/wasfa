@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق وصفة - تسجيل صيدلية</title>
+    
+    <!-- مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- مكتبة الخرائط Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        /* المتغيرات والألوان الطبية */
+        :root {
+            --primary-color: #00796b; 
+            --secondary-color: #0288d1; 
+            --bg-color: #f4f9f9;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(255, 255, 255, 0.5);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #26a69a;
+            --secondary-color: #29b6f6;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --glass-bg: rgba(30, 30, 30, 0.85);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        /* تعديل الخريطة للوضع الداكن */
+        [data-theme="dark"] .leaflet-layer,
+        [data-theme="dark"] .leaflet-control-zoom-in,
+        [data-theme="dark"] .leaflet-control-zoom-out,
+        [data-theme="dark"] .leaflet-control-attribution {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* تأثيرات الأزرار (Scale 1.02) */
+        .btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* الهيدر (Glassmorphism) */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 2000;
+        }
+
+        .logo-text { font-size: 24px; font-weight: bold; color: var(--primary-color); }
+        .theme-toggle { background: none; border: none; color: var(--text-color); font-size: 20px; }
+
+        /* منطقة المحتوى (نموذج التسجيل) */
+        main {
+            flex: 1;
+            padding: 90px 20px 80px 20px; 
+            display: flex;
+            justify-content: center;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .register-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 600px; 
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            font-size: 22px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* الحقول النصية */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .input-group label {
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--text-color);
+        }
+        .text-input {
+            width: 100%;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+        .text-input:focus { border-color: var(--secondary-color); }
+
+        /* الخريطة المصغرة */
+        #mini-map {
+            width: 100%;
+            height: 200px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            z-index: 1;
+        }
+        .map-hint {
+            font-size: 12px;
+            color: var(--secondary-color);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* رفع الملفات (رخصة العمل) */
+        .file-upload-area {
+            border: 2px dashed var(--secondary-color);
+            background: var(--bg-color);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .file-upload-area:hover { background: rgba(2, 136, 209, 0.1); }
+        .file-upload-area i { font-size: 30px; color: var(--secondary-color); margin-bottom: 10px; }
+
+        /* الخدمات (Checkboxes) */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .service-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+        .service-item input {
+            accent-color: var(--primary-color);
+            width: 18px;
+            height: 18px;
+        }
+
+        /* زر الإرسال */
+        .btn-submit {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* الفوتر والنوافذ المنبثقة والأزرار العائمة */
+        footer { background: var(--card-bg); padding: 10px; text-align: center; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); position: fixed; bottom: 0; width: 100%; z-index: 2000; }
+        .footer-content { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .cloud-art-btn { background: linear-gradient(45deg, #333, #555); color: white; padding: 6px 12px; border-radius: 20px; border: none; font-size: 12px; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 3000; }
+        .modal-content { background: var(--card-bg); width: 50vw; height: 50vh; border-radius: 15px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 15px; position: relative; text-align: center; overflow: auto; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; color: red; }
+        .cloud-art-logo { width: 80px; height: 80px; background: #eee; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #333; }
+        .contact-link { text-decoration: none; color: var(--secondary-color); font-weight: bold; display: flex; align-items: center; gap: 10px; }
+
+        .floating-container { position: fixed; left: 20px; bottom: 80px; display: flex; flex-direction: column; gap: 10px; z-index: 2500; }
+        .float-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--secondary-color); color: white; border: none; display: flex; justify-content: center; align-items: center; font-size: 18px; box-shadow: var(--shadow); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <div id="global-header"></div>
+
+    <!-- المحتوى الرئيسي (نموذج التسجيل) -->
+    <main>
+        <div class="register-card">
+            
+            <h2 class="section-title"><i class="fa-solid fa-store"></i> تسجيل بيانات الصيدلية</h2>
+            
+            <!-- البيانات الأساسية -->
+            <div class="input-group">
+                <label for="pharma-name">اسم الصيدلية الرسمي</label>
+                <input type="text" id="pharma-name" class="text-input" placeholder="مثال: صيدلية الشفاء">
+            </div>
+
+            <!-- الموقع الجغرافي (الخريطة) -->
+            <div class="input-group">
+                <label>الموقع الجغرافي الدقيق</label>
+                <div id="mini-map"></div>
+                <span class="map-hint"><i class="fa-solid fa-hand-pointer"></i> يمكنك سحب وإفلات العلامة الحمراء لتحديد موقع صيدليتك بدقة.</span>
+            </div>
+
+            <!-- رخصة العمل -->
+            <div class="input-group">
+                <label>رخصة مزاولة المهنة / رخصة العمل</label>
+                <label class="file-upload-area" for="license-upload">
+                    <i class="fa-solid fa-file-signature"></i>
+                    <div id="license-text">اضغط هنا لرفع صورة الرخصة أو ملف PDF</div>
+                    <input type="file" id="license-upload" accept="image/*,.pdf" style="display: none;" onchange="updateFileName(event)">
+                </label>
+            </div>
+
+            <!-- الخدمات المقدمة -->
+            <div class="input-group">
+                <label>الخدمات التي تقدمها الصيدلية</label>
+                <div class="services-grid">
+                    <label class="service-item">
+                        <input type="checkbox" value="24h"> تعمل 24 ساعة
+                    </label>
+                    <label class="service-item">
+                        <input type="checkbox" value="delivery"> خدمة التوصيل
+                    </label>
+                    <label class="service-item">
+                        <input type="checkbox" value="pressure"> قياس ضغط وسكر
+                    </label>
+                    <label class="service-item">
+                        <input type="checkbox" value="injection"> إعطاء حقن طبية
+                    </label>
+                    <label class="service-item">
+                        <input type="checkbox" value="cold"> حفظ أدوية مبردة
+                    </label>
+                    <label class="service-item">
+                        <input type="checkbox" value="cosmetics"> قسم تجميل وعناية
+                    </label>
+                </div>
+            </div>
+
+            <!-- زر الإرسال -->
+            <button class="btn btn-submit" onclick="submitRegistration()">
+                <i class="fa-solid fa-check-circle"></i> إرسال وتوثيق الحساب
+            </button>
+
+        </div>
+    </main>
+
+    <!-- الفوتر والنوافذ المنبثقة -->
+    <div id="global-footer"></div>
+    <div id="global-modals"></div>
+    <div id="global-floating"></div>
+
+    <!-- مكتبة الخرائط Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // --- أكواد المكونات العامة الموحدة ---
+        function injectGlobalComponents() {
+            document.getElementById('global-header').innerHTML = `
+                <header>
+                    <div class="logo-text"><i class="fa-solid fa-pills"></i> وصفة <small style="font-size:12px; color:var(--text-color);">| بوابة الصيدليات</small></div>
+                    <button class="btn theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
+                        <i class="fa-solid fa-moon" id="theme-icon"></i>
+                    </button>
+                </header>
+            `;
+
+            document.getElementById('global-footer').innerHTML = `
+                <footer>
+                    <div class="footer-content">
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
+                            <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
+                        </button>
+                    </div>
+                </footer>
+            `;
+
+            document.getElementById('global-modals').innerHTML = `
+                <div class="modal-overlay" id="cloudArtModal">
+                    <div class="modal-content">
+                        <button class="btn close-modal" onclick="closeModal('cloudArtModal')"><i class="fa-solid fa-times"></i></button>
+                        <div class="cloud-art-logo">شعار CLOUD ART</div>
+                        <h3>CLOUD ART</h3>
+                        <p>للبرمجيات والتصميم</p>
+                        <a href="https://wa.me/249114657143" class="btn contact-link" target="_blank">
+                            <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 24px;"></i> 0114657143
+                        </a>
+                        <a href="tel:0964278052" class="btn contact-link">
+                            <i class="fa-solid fa-phone" style="color: var(--secondary-color); font-size: 24px;"></i> 0964278052
+                        </a>
+                        <div style="display:flex; gap:15px; margin-top:10px;">
+                            <i class="fa-brands fa-facebook btn" style="font-size: 24px; color: #1877F2;"></i>
+                            <i class="fa-brands fa-instagram btn" style="font-size: 24px; color: #E4405F;"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('global-floating').innerHTML = `
+                <div class="floating-container">
+                    <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button class="btn float-btn" onclick="goToDashboard()" title="لوحة التحكم"><i class="fa-solid fa-chart-line"></i></button>
+                    <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>
+            `;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.className = 'fa-solid fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function loadTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function scrollToBottom() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+        
+        // --- وظائف خاصة بالتسجيل ---
+
+        // 1. تحديث اسم الملف عند رفع الرخصة
+        function updateFileName(event) {
+            const input = event.target;
+            const textDiv = document.getElementById('license-text');
+            if (input.files && input.files[0]) {
+                textDiv.innerHTML = `<i class="fa-solid fa-check-circle" style="color:var(--primary-color);"></i> تم إرفاق: ${input.files[0].name}`;
+                textDiv.style.color = "var(--primary-color)";
+                textDiv.style.fontWeight = "bold";
+            }
+        }
+
+        // 2. تهيئة الخريطة المصغرة للتحديد الدقيق
+        let pharmaLat = 19.1667; // مدينة دنقلا افتراضياً
+        let pharmaLng = 30.4700;
+
+        function initMiniMap() {
+            const map = L.map('mini-map').setView([pharmaLat, pharmaLng], 14);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; خريطة تطبيق وصفة'
+            }).addTo(map);
+
+            // إنشاء علامة قابلة للسحب
+            const marker = L.marker([pharmaLat, pharmaLng], { 
+                draggable: true 
+            }).addTo(map);
+
+            // تحديث الإحداثيات عند سحب العلامة
+            marker.on('dragend', function (e) {
+                const position = marker.getLatLng();
+                pharmaLat = position.lat;
+                pharmaLng = position.lng;
+                console.log(`تم التحديد: ${pharmaLat}, ${pharmaLng}`);
+            });
+        }
+
+        // 3. إرسال الطلب والانتقال للوحة التحكم
+        function submitRegistration() {
+            const name = document.getElementById('pharma-name').value;
+            if(name.trim() === '') {
+                alert("يرجى إدخال اسم الصيدلية أولاً.");
+                return;
+            }
+            
+            alert(`تم إرسال طلب تسجيل صيدلية (${name}) بنجاح! سيتم توجيهك الآن للوحة التحكم الرئيسية الخاصة بك.`);
+            // يتم التوجيه لاحقاً للصفحة التالية:
+            // window.location.href = 'pharmacy-dashboard.html';
+        }
+
+        function goToDashboard() {
+            alert('التوجيه إلى لوحة التحكم الرئيسية للصيدلية (Dashboard)...');
+        }
+
+        // تهيئة التطبيق
+        window.onload = () => {
+            injectGlobalComponents();
+            loadTheme();
+            setTimeout(initMiniMap, 500); // تأخير بسيط لضمان تحميل الواجهة قبل الخريطة
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق وصفة - الإدارة العليا</title>
+    
+    <!-- مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* المتغيرات والألوان */
+        :root {
+            --primary-color: #00796b; 
+            --secondary-color: #0288d1; 
+            --admin-color: #3f51b5; /* لون مميز للإدارة */
+            --bg-color: #f4f9f9;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(255, 255, 255, 0.5);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            --success-color: #2e7d32;
+            --danger-color: #c62828;
+            --warning-color: #f57c00;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #26a69a;
+            --secondary-color: #29b6f6;
+            --admin-color: #5c6bc0;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --glass-bg: rgba(30, 30, 30, 0.85);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            --success-color: #4caf50;
+            --danger-color: #ef5350;
+            --warning-color: #ff9800;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* تأثيرات الأزرار (Scale 1.02) */
+        .btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* الهيدر (Glassmorphism) */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 2000;
+        }
+
+        .logo-text { font-size: 24px; font-weight: bold; color: var(--primary-color); }
+        .theme-toggle { background: none; border: none; color: var(--text-color); font-size: 20px; }
+
+        /* المحتوى الرئيسي */
+        main {
+            flex: 1;
+            padding: 90px 20px 80px 20px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.8s ease-in-out;
+            gap: 20px;
+        }
+
+        .admin-container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* الإحصائيات الشاملة */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--admin-color);
+        }
+        .stat-card:nth-child(2)::before { background: var(--success-color); }
+        .stat-card:nth-child(3)::before { background: var(--secondary-color); }
+        .stat-card:nth-child(4)::before { background: var(--warning-color); }
+
+        .stat-card i { font-size: 30px; color: var(--text-color); opacity: 0.7; }
+        .stat-card .number { font-size: 32px; font-weight: bold; color: var(--text-color); }
+        .stat-card .label { font-size: 14px; color: var(--text-color); opacity: 0.8; }
+
+        /* قسم طلبات الصيدليات */
+        .section-header {
+            font-size: 20px;
+            color: var(--admin-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .badge {
+            background: var(--danger-color);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .requests-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* كرت مراجعة الصيدلية */
+        .review-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--warning-color);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .pharma-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-width: 250px;
+        }
+        .pharma-info h4 { font-size: 18px; color: var(--text-color); display: flex; align-items: center; gap: 8px; }
+        .pharma-info p { font-size: 13px; color: #888; display: flex; align-items: center; gap: 5px; }
+
+        .btn-view-license {
+            background: var(--bg-color);
+            border: 1px solid var(--admin-color);
+            color: var(--admin-color);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            width: fit-content;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-approve {
+            background: var(--success-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .btn-reject {
+            background: var(--danger-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        /* الفوتر والنوافذ المنبثقة والأزرار العائمة */
+        footer { background: var(--card-bg); padding: 10px; text-align: center; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); position: fixed; bottom: 0; width: 100%; z-index: 2000; }
+        .footer-content { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .cloud-art-btn { background: linear-gradient(45deg, #333, #555); color: white; padding: 6px 12px; border-radius: 20px; border: none; font-size: 12px; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 3000; }
+        .modal-content { background: var(--card-bg); width: 50vw; height: 50vh; border-radius: 15px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 15px; position: relative; text-align: center; overflow: auto; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; color: red; }
+        .cloud-art-logo { width: 80px; height: 80px; background: #eee; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #333; }
+        .contact-link { text-decoration: none; color: var(--secondary-color); font-weight: bold; display: flex; align-items: center; gap: 10px; }
+
+        /* نافذة عرض الرخصة */
+        #licenseModal .modal-content { width: 80vw; height: 80vh; max-width: 600px; padding: 10px; background: transparent; box-shadow: none;}
+        #license-img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; background: var(--card-bg); padding: 10px;}
+
+        .floating-container { position: fixed; left: 20px; bottom: 80px; display: flex; flex-direction: column; gap: 10px; z-index: 2500; }
+        .float-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--admin-color); color: white; border: none; display: flex; justify-content: center; align-items: center; font-size: 18px; box-shadow: var(--shadow); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <div id="global-header"></div>
+
+    <!-- المحتوى الرئيسي (لوحة تحكم الإدارة) -->
+    <main>
+        <div class="admin-container">
+            
+            <!-- إحصائيات النظام الشاملة -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fa-solid fa-users"></i>
+                    <span class="number">1,254</span>
+                    <span class="label">إجمالي المرضى</span>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-store"></i>
+                    <span class="number">85</span>
+                    <span class="label">صيدلية معتمدة</span>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-file-prescription"></i>
+                    <span class="number">4,320</span>
+                    <span class="label">روشتة تم معالجتها</span>
+                </div>
+                <div class="stat-card">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span class="number">2</span>
+                    <span class="label">طلبات بانتظار الموافقة</span>
+                </div>
+            </div>
+
+            <!-- طلبات انضمام الصيدليات (بانتظار المراجعة) -->
+            <div>
+                <div class="section-header">
+                    <span><i class="fa-solid fa-clipboard-check"></i> طلبات انضمام الصيدليات</span>
+                    <span class="badge" id="pending-count">2 طلب جديد</span>
+                </div>
+                
+                <div class="requests-list" style="margin-top: 15px;" id="approvals-list">
+                    
+                    <!-- طلب 1 -->
+                    <div class="review-card">
+                        <div class="pharma-info">
+                            <h4><i class="fa-solid fa-store" style="color:var(--admin-color);"></i> صيدلية الرحمة</h4>
+                            <p><i class="fa-solid fa-location-dot"></i> الولاية الشمالية - دنقلا</p>
+                            <p><i class="fa-solid fa-phone"></i> 0911223344</p>
+                            <button class="btn btn-view-license" onclick="viewLicense('https://via.placeholder.com/600x800/00796b/ffffff?text=Pharmacy+License+Doc')">
+                                <i class="fa-solid fa-file-signature"></i> عرض رخصة العمل
+                            </button>
+                        </div>
+                        <div class="review-actions">
+                            <button class="btn btn-approve" onclick="handleAction(this, 'approve')"><i class="fa-solid fa-check"></i> اعتماد</button>
+                            <button class="btn btn-reject" onclick="handleAction(this, 'reject')"><i class="fa-solid fa-times"></i> رفض</button>
+                        </div>
+                    </div>
+
+                    <!-- طلب 2 -->
+                    <div class="review-card">
+                        <div class="pharma-info">
+                            <h4><i class="fa-solid fa-store" style="color:var(--admin-color);"></i> صيدلية الأمل الحديثة</h4>
+                            <p><i class="fa-solid fa-location-dot"></i> الخرطوم - شارع الستين</p>
+                            <p><i class="fa-solid fa-phone"></i> 0123456789</p>
+                            <button class="btn btn-view-license" onclick="viewLicense('https://via.placeholder.com/600x800/0288d1/ffffff?text=Pharmacy+License+Doc')">
+                                <i class="fa-solid fa-file-signature"></i> عرض رخصة العمل
+                            </button>
+                        </div>
+                        <div class="review-actions">
+                            <button class="btn btn-approve" onclick="handleAction(this, 'approve')"><i class="fa-solid fa-check"></i> اعتماد</button>
+                            <button class="btn btn-reject" onclick="handleAction(this, 'reject')"><i class="fa-solid fa-times"></i> رفض</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- الفوتر والنوافذ المنبثقة -->
+    <div id="global-footer"></div>
+    <div id="global-modals"></div>
+    
+    <!-- نافذة عرض الرخصة -->
+    <div class="modal-overlay" id="licenseModal">
+        <div class="modal-content">
+            <button class="btn close-modal" onclick="closeModal('licenseModal')" style="background: white; border-radius: 50%; width: 40px; height: 40px; right: 0; top: 0;"><i class="fa-solid fa-times"></i></button>
+            <img id="license-img" src="" alt="رخصة الصيدلية">
+        </div>
+    </div>
+
+    <div id="global-floating"></div>
+
+    <script>
+        // --- أكواد المكونات العامة الموحدة ---
+        function injectGlobalComponents() {
+            document.getElementById('global-header').innerHTML = `
+                <header>
+                    <div class="logo-text"><i class="fa-solid fa-crown" style="color:var(--admin-color);"></i> وصفة <small style="font-size:12px; color:var(--text-color);">| الإدارة العليا</small></div>
+                    <button class="btn theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
+                        <i class="fa-solid fa-moon" id="theme-icon"></i>
+                    </button>
+                </header>
+            `;
+
+            document.getElementById('global-footer').innerHTML = `
+                <footer>
+                    <div class="footer-content">
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
+                            <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
+                        </button>
+                    </div>
+                </footer>
+            `;
+
+            document.getElementById('global-modals').innerHTML = `
+                <div class="modal-overlay" id="cloudArtModal">
+                    <div class="modal-content">
+                        <button class="btn close-modal" onclick="closeModal('cloudArtModal')"><i class="fa-solid fa-times"></i></button>
+                        <div class="cloud-art-logo">شعار CLOUD ART</div>
+                        <h3>CLOUD ART</h3>
+                        <p>للبرمجيات والتصميم</p>
+                        <a href="https://wa.me/249114657143" class="btn contact-link" target="_blank">
+                            <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 24px;"></i> 0114657143
+                        </a>
+                        <a href="tel:0964278052" class="btn contact-link">
+                            <i class="fa-solid fa-phone" style="color: var(--secondary-color); font-size: 24px;"></i> 0964278052
+                        </a>
+                        <div style="display:flex; gap:15px; margin-top:10px;">
+                            <i class="fa-brands fa-facebook btn" style="font-size: 24px; color: #1877F2;"></i>
+                            <i class="fa-brands fa-instagram btn" style="font-size: 24px; color: #E4405F;"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('global-floating').innerHTML = `
+                <div class="floating-container">
+                    <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button class="btn float-btn" onclick="openSettings()" title="إعدادات النظام"><i class="fa-solid fa-cogs"></i></button>
+                    <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>
+            `;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.className = 'fa-solid fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function loadTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function scrollToBottom() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+        function openSettings() { alert('سيتم فتح إعدادات النظام وتصدير البيانات...'); }
+
+        // --- وظائف الإدارة العليا ---
+
+        // 1. عرض رخصة الصيدلية للتأكد منها
+        function viewLicense(imgSrc) {
+            document.getElementById('license-img').src = imgSrc;
+            openModal('licenseModal');
+        }
+
+        // 2. قبول أو رفض الصيدلية
+        function handleAction(btn, actionType) {
+            const card = btn.closest('.review-card');
+            const pharmaName = card.querySelector('h4').innerText;
+
+            if (actionType === 'approve') {
+                if(confirm(`هل أنت متأكد من اعتماد ${pharmaName} وضمها للتطبيق؟`)) {
+                    card.style.transform = 'translateX(100%)';
+                    card.style.opacity = '0';
+                    setTimeout(() => updateList(card), 400);
+                    // هنا يتم إرسال طلب لقاعدة البيانات لتفعيل حساب الصيدلية
+                }
+            } else {
+                if(confirm(`هل تريد بالتأكيد رفض طلب ${pharmaName}؟`)) {
+                    card.style.transform = 'scale(0.8)';
+                    card.style.opacity = '0';
+                    setTimeout(() => updateList(card), 400);
+                }
+            }
+        }
+
+        function updateList(cardElement) {
+            cardElement.remove();
+            
+            // تحديث العداد
+            const list = document.getElementById('approvals-list');
+            const remaining = list.querySelectorAll('.review-card').length;
+            const badge = document.getElementById('pending-count');
+            
+            if (remaining > 0) {
+                badge.innerText = `${remaining} طلبات متبقية`;
+            } else {
+                badge.innerText = `لا توجد طلبات جديدة`;
+                badge.style.background = 'var(--success-color)';
+                list.innerHTML = `<div style="text-align:center; padding:20px; color:#888;"><i class="fa-solid fa-check-circle" style="font-size:40px; color:var(--success-color); margin-bottom:10px; display:block;"></i> تمت مراجعة جميع الطلبات بنجاح.</div>`;
+            }
+        }
+
+        // تهيئة التطبيق
+        window.onload = () => {
+            injectGlobalComponents();
+            loadTheme();
+        };
+    </script>
+</body>
+</html>

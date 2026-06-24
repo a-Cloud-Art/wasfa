@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق وصفة - الملف الشخصي وسجل الحجوزات</title>
+    
+    <!-- مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* المتغيرات والألوان الطبية */
+        :root {
+            --primary-color: #00796b; 
+            --secondary-color: #0288d1; 
+            --bg-color: #f4f9f9;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(255, 255, 255, 0.5);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            --success-color: #2e7d32;
+            --warning-color: #f57c00;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #26a69a;
+            --secondary-color: #29b6f6;
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --glass-bg: rgba(30, 30, 30, 0.85);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* تأثيرات الأزرار (Scale 1.02) */
+        .btn {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+        }
+        .btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        /* الهيدر (Glassmorphism) */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 2000;
+        }
+
+        .logo-text { font-size: 24px; font-weight: bold; color: var(--primary-color); }
+        .theme-toggle { background: none; border: none; color: var(--text-color); font-size: 20px; }
+
+        /* منطقة المحتوى */
+        main {
+            flex: 1;
+            padding: 90px 20px 80px 20px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.8s ease-in-out;
+            gap: 20px;
+        }
+
+        .profile-wrapper {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* كرت البيانات الشخصية */
+        .user-info-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+        }
+        .user-avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .user-details h2 { font-size: 20px; color: var(--text-color); margin-bottom: 5px; }
+        .user-details p { font-size: 14px; color: #888; display: flex; align-items: center; gap: 5px; }
+        
+        .btn-edit-profile {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            background: var(--bg-color);
+            color: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* التبويبات (Tabs) */
+        .tabs-container {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 5px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            color: var(--text-color);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* محتوى التبويبات */
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* كروت السجل (الحجوزات / الروشتات) */
+        .history-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+        .history-info { display: flex; flex-direction: column; gap: 5px; }
+        .history-info h4 { font-size: 16px; color: var(--text-color); }
+        .history-info p { font-size: 13px; color: #666; display: flex; align-items: center; gap: 5px; }
+        .history-date { font-size: 11px; color: #888; }
+
+        /* حالة الطلب/الحجز */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .status-success { background: rgba(46, 125, 50, 0.1); color: var(--success-color); }
+        .status-pending { background: rgba(245, 124, 0, 0.1); color: var(--warning-color); }
+
+        /* صورة الروشتة المصغرة */
+        .presc-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        /* الفوتر والنوافذ المنبثقة والأزرار العائمة */
+        footer { background: var(--card-bg); padding: 10px; text-align: center; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); position: fixed; bottom: 0; width: 100%; z-index: 2000; }
+        .footer-content { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .cloud-art-btn { background: linear-gradient(45deg, #333, #555); color: white; padding: 6px 12px; border-radius: 20px; border: none; font-size: 12px; }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 3000; }
+        .modal-content { background: var(--card-bg); width: 50vw; height: 50vh; border-radius: 15px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 15px; position: relative; text-align: center; overflow: auto; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 20px; color: red; }
+        .cloud-art-logo { width: 80px; height: 80px; background: #eee; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; color: #333; }
+        .contact-link { text-decoration: none; color: var(--secondary-color); font-weight: bold; display: flex; align-items: center; gap: 10px; }
+
+        /* نافذة تعديل البيانات */
+        #editProfileModal .modal-content { justify-content: flex-start; text-align: right; align-items: stretch; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+        .text-input { background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-color); padding: 10px; border-radius: 10px; outline: none; }
+
+        .floating-container { position: fixed; left: 20px; bottom: 80px; display: flex; flex-direction: column; gap: 10px; z-index: 2500; }
+        .float-btn { width: 45px; height: 45px; border-radius: 50%; background: var(--secondary-color); color: white; border: none; display: flex; justify-content: center; align-items: center; font-size: 18px; box-shadow: var(--shadow); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <div id="global-header"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <main>
+        <div class="profile-wrapper">
+            
+            <!-- كرت البيانات الشخصية -->
+            <div class="user-info-card">
+                <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+                <div class="user-details">
+                    <h2 id="display-name">أحمد محمد</h2>
+                    <p id="display-phone"><i class="fa-solid fa-phone"></i> 0912345678</p>
+                    <p><i class="fa-solid fa-location-dot"></i> الولاية الشمالية - دنقلا</p>
+                </div>
+                <button class="btn btn-edit-profile" onclick="openModal('editProfileModal')">
+                    <i class="fa-solid fa-pen"></i> تعديل
+                </button>
+            </div>
+
+            <!-- التبويبات -->
+            <div class="tabs-container">
+                <button class="btn tab-btn active" onclick="switchTab('bookings')"><i class="fa-solid fa-box-open"></i> الحجوزات</button>
+                <button class="btn tab-btn" onclick="switchTab('prescriptions')"><i class="fa-solid fa-file-prescription"></i> الروشتات</button>
+            </div>
+
+            <!-- تبويب الحجوزات -->
+            <div class="tab-content active" id="tab-bookings">
+                
+                <div class="history-card">
+                    <div class="history-info">
+                        <h4>أوجمنتين 1g</h4>
+                        <p><i class="fa-solid fa-store" style="color:var(--secondary-color);"></i> صيدلية الشفاء</p>
+                        <span class="history-date">15 يونيو 2026 - 10:30 ص</span>
+                    </div>
+                    <div class="status-badge status-pending">
+                        <i class="fa-solid fa-clock"></i> جاهز للاستلام
+                    </div>
+                </div>
+
+                <div class="history-card">
+                    <div class="history-info">
+                        <h4>بانادول إكسترا</h4>
+                        <p><i class="fa-solid fa-store" style="color:var(--secondary-color);"></i> صيدلية النور</p>
+                        <span class="history-date">10 يونيو 2026 - 08:15 م</span>
+                    </div>
+                    <div class="status-badge status-success">
+                        <i class="fa-solid fa-check"></i> تم الاستلام
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- تبويب الروشتات السابقة -->
+            <div class="tab-content" id="tab-prescriptions">
+                
+                <div class="history-card">
+                    <div style="display:flex; gap:15px; align-items:center;">
+                        <img src="https://via.placeholder.com/100/00796b/ffffff?text=Rx" class="presc-thumb" alt="روشتة">
+                        <div class="history-info">
+                            <h4>استعلام روشتة دكتور باطنية</h4>
+                            <p><i class="fa-solid fa-tower-broadcast" style="color:var(--primary-color);"></i> مرسل لجميع الصيدليات</p>
+                            <span class="history-date">14 يونيو 2026</span>
+                        </div>
+                    </div>
+                    <div class="status-badge status-success">
+                        <i class="fa-solid fa-reply"></i> تم الرد (3)
+                    </div>
+                </div>
+
+                <div class="history-card">
+                    <div style="display:flex; gap:15px; align-items:center;">
+                        <img src="https://via.placeholder.com/100/0288d1/ffffff?text=Invoice" class="presc-thumb" alt="فاتورة">
+                        <div class="history-info">
+                            <h4>استعلام عن فاتورة</h4>
+                            <p><i class="fa-solid fa-store" style="color:var(--secondary-color);"></i> صيدلية الرحمة</p>
+                            <span class="history-date">05 يونيو 2026</span>
+                        </div>
+                    </div>
+                    <div class="status-badge status-success">
+                        <i class="fa-solid fa-check"></i> مكتمل
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- الفوتر والنوافذ المنبثقة -->
+    <div id="global-footer"></div>
+    <div id="global-modals"></div>
+    
+    <!-- نافذة تعديل الملف الشخصي -->
+    <div class="modal-overlay" id="editProfileModal">
+        <div class="modal-content">
+            <button class="btn close-modal" onclick="closeModal('editProfileModal')"><i class="fa-solid fa-times"></i></button>
+            <h3 style="color:var(--primary-color); margin-bottom:15px; text-align:center;"><i class="fa-solid fa-user-pen"></i> تعديل بياناتي</h3>
+            
+            <div class="input-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="edit-name" class="text-input" value="أحمد محمد">
+            </div>
+            
+            <div class="input-group">
+                <label>رقم الهاتف</label>
+                <input type="tel" id="edit-phone" class="text-input" value="0912345678">
+            </div>
+
+            <button class="btn" style="background:var(--primary-color); color:white; width:100%; padding:12px; border-radius:10px; margin-top:15px;" onclick="saveProfile()">
+                حفظ التعديلات
+            </button>
+        </div>
+    </div>
+
+    <div id="global-floating"></div>
+
+    <script>
+        // --- أكواد المكونات العامة الموحدة ---
+        function injectGlobalComponents() {
+            document.getElementById('global-header').innerHTML = `
+                <header>
+                    <div class="logo-text"><i class="fa-solid fa-pills"></i> وصفة</div>
+                    <button class="btn theme-toggle" onclick="toggleTheme()" title="تغيير المظهر">
+                        <i class="fa-solid fa-moon" id="theme-icon"></i>
+                    </button>
+                </header>
+            `;
+
+            document.getElementById('global-footer').innerHTML = `
+                <footer>
+                    <div class="footer-content">
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
+                            <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
+                        </button>
+                    </div>
+                </footer>
+            `;
+
+            document.getElementById('global-modals').innerHTML = `
+                <div class="modal-overlay" id="cloudArtModal">
+                    <div class="modal-content">
+                        <button class="btn close-modal" onclick="closeModal('cloudArtModal')"><i class="fa-solid fa-times"></i></button>
+                        <div class="cloud-art-logo">شعار CLOUD ART</div>
+                        <h3>CLOUD ART</h3>
+                        <p>للبرمجيات والتصميم</p>
+                        <a href="https://wa.me/249114657143" class="btn contact-link" target="_blank">
+                            <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 24px;"></i> 0114657143
+                        </a>
+                        <a href="tel:0964278052" class="btn contact-link">
+                            <i class="fa-solid fa-phone" style="color: var(--secondary-color); font-size: 24px;"></i> 0964278052
+                        </a>
+                        <div style="display:flex; gap:15px; margin-top:10px;">
+                            <i class="fa-brands fa-facebook btn" style="font-size: 24px; color: #1877F2;"></i>
+                            <i class="fa-brands fa-instagram btn" style="font-size: 24px; color: #E4405F;"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('global-floating').innerHTML = `
+                <div class="floating-container">
+                    <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button class="btn float-btn" onclick="goToHome()" title="الرئيسية"><i class="fa-solid fa-house"></i></button>
+                    <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>
+            `;
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                icon.className = 'fa-solid fa-moon';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-sun';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function loadTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('theme-icon').className = 'fa-solid fa-sun';
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function scrollToBottom() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
+        function goToHome() { alert('العودة للشاشة الرئيسية الخريطة...'); }
+
+        // --- وظائف الملف الشخصي ---
+
+        // 1. التبديل بين الحجوزات والروشتات
+        function switchTab(tabName) {
+            // تحديث الأزرار
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // إخفاء كل المحتوى وإظهار المطلوب
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        // 2. حفظ البيانات بعد التعديل
+        function saveProfile() {
+            const newName = document.getElementById('edit-name').value;
+            const newPhone = document.getElementById('edit-phone').value;
+
+            if(newName.trim() === '' || newPhone.trim() === '') {
+                alert("الرجاء ملء جميع الحقول.");
+                return;
+            }
+
+            // تحديث الواجهة
+            document.getElementById('display-name').innerText = newName;
+            document.getElementById('display-phone').innerHTML = `<i class="fa-solid fa-phone"></i> ${newPhone}`;
+            
+            // إغلاق النافذة
+            closeModal('editProfileModal');
+            
+            // إشعار نجاح
+            setTimeout(() => {
+                alert("تم تحديث بياناتك بنجاح!");
+            }, 300);
+        }
+
+        // تهيئة التطبيق
+        window.onload = () => {
+            injectGlobalComponents();
+            loadTheme();
+        };
+    </script>
+</body>
+</html>
