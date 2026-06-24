@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تطبيق وصفة - الاستعلام والروشتات</title>
     
-    <!-- مكتبة الأيقونات FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
@@ -220,14 +219,20 @@
 
         @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
+        /* --- تحسينات الأناقة المضافة (دون حذف القديم) --- */
+        .btn { border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+        .inquiry-card { border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); border: 1px solid rgba(0,0,0,0.05); }
+        .modal-content { border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+        .auth-btn { transition: transform 0.2s, box-shadow 0.2s; }
+        .auth-btn:hover { box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+        /* ----------------------------------------------- */
+
     </style>
 </head>
 <body>
 
-    <!-- الهيدر -->
     <div id="global-header"></div>
 
-    <!-- المحتوى الرئيسي (الاستعلام) -->
     <main>
         <div class="inquiry-card">
             
@@ -236,32 +241,26 @@
                 <p class="inquiry-subtitle">قم بتصوير الروشتة وسيقوم الصيدلي بمساعدتك في قراءتها وتوفيرها.</p>
             </div>
 
-            <!-- منطقة رفع الصورة -->
             <label class="upload-area btn" for="prescription-upload">
                 <i class="fa-solid fa-camera"></i>
                 <span>التقط صورة للروشتة أو الفاتورة</span>
                 <input type="file" id="prescription-upload" accept="image/*" style="display: none;" onchange="previewImage(event)">
             </label>
             
-            <!-- معاينة الصورة بعد الرفع -->
             <img id="image-preview" src="" alt="معاينة الروشتة">
 
             <hr style="border: 0; border-top: 1px solid var(--border-color);">
 
-            <!-- خيارات الإرسال (صيدلية محددة أم الجميع) -->
             <div class="target-section">
                 <h4><i class="fa-solid fa-bullseye"></i> توجيه الاستعلام إلى:</h4>
                 <div class="target-options">
-                    <!-- افتراضياً محددة على صيدلية معينة لو أتى المريض من بروفايلها -->
                     <button class="btn target-btn active" onclick="selectTarget(this)"><i class="fa-solid fa-store"></i> صيدلية الشفاء</button>
                     <button class="btn target-btn" onclick="selectTarget(this)"><i class="fa-solid fa-tower-broadcast"></i> كل الصيدليات القريبة</button>
                 </div>
             </div>
 
-            <!-- حقل الاستعلام المجهز مسبقاً -->
             <textarea class="message-input" id="inquiry-message" placeholder="اكتب استفسارك هنا...">هل هذا الدواء متوفر؟ وما هي طريقة إعطائه والزمن؟</textarea>
 
-            <!-- زر الإرسال -->
             <button class="btn btn-submit" onclick="sendInquiry()">
                 <i class="fa-solid fa-paper-plane"></i> إرسال الاستعلام الآن
             </button>
@@ -269,7 +268,6 @@
         </div>
     </main>
 
-    <!-- الفوتر والنوافذ المنبثقة -->
     <div id="global-footer"></div>
     <div id="global-modals"></div>
     <div id="global-floating"></div>
@@ -289,7 +287,7 @@
             document.getElementById('global-footer').innerHTML = `
                 <footer>
                     <div class="footer-content">
-                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة © 2026</small>
                         <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
                             <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
                         </button>
@@ -316,12 +314,27 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="modal-overlay" id="navMenuModal">
+                    <div class="modal-content" style="height: auto; max-height: 80vh; justify-content: flex-start;">
+                        <button class="btn close-modal" onclick="closeModal('navMenuModal')"><i class="fa-solid fa-times"></i></button>
+                        <h3 style="color:var(--primary-color); margin-bottom:15px;"><i class="fa-solid fa-compass"></i> الانتقال السريع</h3>
+                        <div style="display:flex; flex-direction:column; gap:10px; width:100%; overflow-y:auto; padding-right:5px;">
+                            <a href="index.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-play"></i> شاشة البداية</a>
+                            <a href="login.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-right-to-bracket"></i> الدخول والموقع</a>
+                            <a href="home.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-map-location-dot"></i> الخريطة الرئيسية</a>
+                            <a href="pharmacy-profile.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-store"></i> تفاصيل الصيدلية</a>
+                            <a href="inquiry.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-file-prescription"></i> الاستعلام والروشتات</a>
+                            <a href="profile.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-user"></i> الملف الشخصي</a>
+                        </div>
+                    </div>
+                </div>
             `;
 
             document.getElementById('global-floating').innerHTML = `
                 <div class="floating-container">
                     <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
-                    <button class="btn float-btn" onclick="goToChat()" title="المحادثات"><i class="fa-solid fa-comments"></i></button>
+                    <button class="btn float-btn" onclick="openModal('navMenuModal')" title="القائمة الشاملة"><i class="fa-solid fa-layer-group"></i></button>
                     <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
                 </div>
             `;
@@ -399,12 +412,6 @@
             }
 
             alert("تم إرسال الروشتة والاستعلام بنجاح! سيتم إشعارك بمجرد رد الصيدلي.");
-            // يمكن التوجيه لشاشة المحادثات بعد الإرسال
-            // window.location.href = 'chat.html';
-        }
-
-        function goToChat() {
-            alert("سيتم نقلك لشاشة المحادثات والردود...");
         }
 
         // تهيئة التطبيق عند التحميل

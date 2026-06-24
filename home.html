@@ -229,6 +229,15 @@
         @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-5px); } }
         @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } 100% { transform: scale(1); opacity: 1; } }
 
+        /* --- تحسينات الأناقة المضافة (دون حذف القديم) --- */
+        .btn { border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+        .search-container { box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.05); }
+        .filter-btn { box-shadow: 0 5px 15px rgba(0,0,0,0.08); border: 1px solid rgba(0,0,0,0.05); }
+        .modal-content { border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+        .auth-btn { transition: transform 0.2s, box-shadow 0.2s; }
+        .auth-btn:hover { box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+        /* ----------------------------------------------- */
+
     </style>
 </head>
 <body>
@@ -272,7 +281,7 @@
             document.getElementById('global-footer').innerHTML = `
                 <footer>
                     <div class="footer-content">
-                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة © 2026</small>
                         <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
                             <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
                         </button>
@@ -299,12 +308,27 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="modal-overlay" id="navMenuModal">
+                    <div class="modal-content" style="height: auto; max-height: 80vh; justify-content: flex-start;">
+                        <button class="btn close-modal" onclick="closeModal('navMenuModal')"><i class="fa-solid fa-times"></i></button>
+                        <h3 style="color:var(--primary-color); margin-bottom:15px;"><i class="fa-solid fa-compass"></i> الانتقال السريع</h3>
+                        <div style="display:flex; flex-direction:column; gap:10px; width:100%; overflow-y:auto; padding-right:5px;">
+                            <a href="index.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-play"></i> شاشة البداية</a>
+                            <a href="login.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-right-to-bracket"></i> الدخول والموقع</a>
+                            <a href="home.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-map-location-dot"></i> الخريطة الرئيسية</a>
+                            <a href="pharmacy-profile.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-store"></i> تفاصيل الصيدلية</a>
+                            <a href="inquiry.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-file-prescription"></i> الاستعلام والروشتات</a>
+                            <a href="profile.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-user"></i> الملف الشخصي</a>
+                        </div>
+                    </div>
+                </div>
             `;
 
             document.getElementById('global-floating').innerHTML = `
                 <div class="floating-container">
                     <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
-                    <button class="btn float-btn" onclick="openPharmacyDetails()" title="شاشة الصيدلية"><i class="fa-solid fa-store"></i></button>
+                    <button class="btn float-btn" onclick="openModal('navMenuModal')" title="القائمة الشاملة"><i class="fa-solid fa-layer-group"></i></button>
                     <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
                 </div>
             `;
@@ -335,7 +359,7 @@
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
         function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function scrollToBottom() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
-        function openPharmacyDetails() { alert('سيتم التوجيه لشاشة تفاصيل الصيدلية والاستعلام...'); }
+        function openPharmacyDetails() { window.location.href = 'pharmacy-profile.html'; }
 
         // --- وظائف الخريطة (Leaflet.js) ---
         function initMap() {
@@ -348,7 +372,7 @@
 
             // إضافة طبقة الخريطة من OpenStreetMap
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; خريطة تطبيق وصفة'
+                attribution: '© خريطة تطبيق وصفة'
             }).addTo(map);
 
             // 1. أيقونة المستخدم الحالي

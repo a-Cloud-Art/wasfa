@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تطبيق وصفة - الملف الشخصي وسجل الحجوزات</title>
     
-    <!-- مكتبة الأيقونات FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
@@ -239,18 +238,23 @@
 
         @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
 
+        /* --- تحسينات الأناقة المضافة (دون حذف القديم) --- */
+        .btn { border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+        .user-info-card, .history-card { border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); border: 1px solid rgba(0,0,0,0.05); }
+        .modal-content { border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+        .auth-btn { transition: transform 0.2s, box-shadow 0.2s; }
+        .auth-btn:hover { box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+        /* ----------------------------------------------- */
+
     </style>
 </head>
 <body>
 
-    <!-- الهيدر -->
     <div id="global-header"></div>
 
-    <!-- المحتوى الرئيسي -->
     <main>
         <div class="profile-wrapper">
             
-            <!-- كرت البيانات الشخصية -->
             <div class="user-info-card">
                 <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
                 <div class="user-details">
@@ -263,13 +267,11 @@
                 </button>
             </div>
 
-            <!-- التبويبات -->
             <div class="tabs-container">
                 <button class="btn tab-btn active" onclick="switchTab('bookings')"><i class="fa-solid fa-box-open"></i> الحجوزات</button>
                 <button class="btn tab-btn" onclick="switchTab('prescriptions')"><i class="fa-solid fa-file-prescription"></i> الروشتات</button>
             </div>
 
-            <!-- تبويب الحجوزات -->
             <div class="tab-content active" id="tab-bookings">
                 
                 <div class="history-card">
@@ -296,7 +298,6 @@
 
             </div>
 
-            <!-- تبويب الروشتات السابقة -->
             <div class="tab-content" id="tab-prescriptions">
                 
                 <div class="history-card">
@@ -332,11 +333,9 @@
         </div>
     </main>
 
-    <!-- الفوتر والنوافذ المنبثقة -->
     <div id="global-footer"></div>
     <div id="global-modals"></div>
     
-    <!-- نافذة تعديل الملف الشخصي -->
     <div class="modal-overlay" id="editProfileModal">
         <div class="modal-content">
             <button class="btn close-modal" onclick="closeModal('editProfileModal')"><i class="fa-solid fa-times"></i></button>
@@ -375,7 +374,7 @@
             document.getElementById('global-footer').innerHTML = `
                 <footer>
                     <div class="footer-content">
-                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة &copy; 2026</small>
+                        <small>جميع الحقوق والنشر محفوظة لتطبيق وصفة © 2026</small>
                         <button class="btn cloud-art-btn" onclick="openModal('cloudArtModal')">
                             <i class="fa-solid fa-code"></i> تطوير بواسطة CLOUD ART
                         </button>
@@ -402,12 +401,27 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="modal-overlay" id="navMenuModal">
+                    <div class="modal-content" style="height: auto; max-height: 80vh; justify-content: flex-start;">
+                        <button class="btn close-modal" onclick="closeModal('navMenuModal')"><i class="fa-solid fa-times"></i></button>
+                        <h3 style="color:var(--primary-color); margin-bottom:15px;"><i class="fa-solid fa-compass"></i> الانتقال السريع</h3>
+                        <div style="display:flex; flex-direction:column; gap:10px; width:100%; overflow-y:auto; padding-right:5px;">
+                            <a href="index.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-play"></i> شاشة البداية</a>
+                            <a href="login.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-right-to-bracket"></i> الدخول والموقع</a>
+                            <a href="home.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-map-location-dot"></i> الخريطة الرئيسية</a>
+                            <a href="pharmacy-profile.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-store"></i> تفاصيل الصيدلية</a>
+                            <a href="inquiry.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-file-prescription"></i> الاستعلام والروشتات</a>
+                            <a href="profile.html" class="btn auth-btn" style="background:var(--secondary-color); text-decoration:none;"><i class="fa-solid fa-user"></i> الملف الشخصي</a>
+                        </div>
+                    </div>
+                </div>
             `;
 
             document.getElementById('global-floating').innerHTML = `
                 <div class="floating-container">
                     <button class="btn float-btn" onclick="scrollToTop()" title="صعود للأعلى"><i class="fa-solid fa-arrow-up"></i></button>
-                    <button class="btn float-btn" onclick="goToHome()" title="الرئيسية"><i class="fa-solid fa-house"></i></button>
+                    <button class="btn float-btn" onclick="openModal('navMenuModal')" title="القائمة الشاملة"><i class="fa-solid fa-layer-group"></i></button>
                     <button class="btn float-btn" onclick="scrollToBottom()" title="نزول للأسفل"><i class="fa-solid fa-arrow-down"></i></button>
                 </div>
             `;
@@ -438,7 +452,6 @@
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
         function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
         function scrollToBottom() { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }
-        function goToHome() { alert('العودة للشاشة الرئيسية الخريطة...'); }
 
         // --- وظائف الملف الشخصي ---
 
